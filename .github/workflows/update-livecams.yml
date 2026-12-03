@@ -1,0 +1,41 @@
+name: Update Live Cameras
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-livecams:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Sapporo Kokusai
+        run: |
+          python3 - <<'PY'
+          import urllib.request
+          import re
+
+          url = "https://www.sapporo-kokusai.jp/live.php"
+          req = urllib.request.Request(
+              url,
+              headers={"User-Agent": "Mozilla/5.0"}
+          )
+          with urllib.request.urlopen(req, timeout=30) as res:
+              html = res.read().decode("utf-8", errors="replace")
+
+          ids = re.findall(
+              r'(?:youtube(?:-nocookie)?\.com/(?:embed/|live/|watch\?v=)|youtu\.be/)([A-Za-z0-9_-]{11})',
+              html
+          )
+          ids = list(dict.fromkeys(ids))
+
+          print("YouTube video IDs:")
+          for video_id in ids:
+              print(video_id)
+
+          print("Total:", len(ids))
+
+          if not ids:
+              raise RuntimeError("No video IDs found")
+          PY
